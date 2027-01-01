@@ -7,7 +7,7 @@
 - 架构：arm64-v8a / armeabi-v7a / x86_64 / x86，按 CPU 架构分别打包（见「安装」）
 - 系统要求：Android 7.0（API 24）及以上
 - targetSdk：34（Android 14）
-- 大小：约 36–48 MB（随 CPU 架构不同；内置完整 FFmpeg 运行库）
+- 大小：约 2 MB（随 CPU 架构不同；内置 LGPL-only 音频版 FFmpeg）
 - 应用图标来源：由 ChatGPT 生成（AI 生成）
 - 闭源软件：仅公开发布编译后的安装包与文档，应用源代码不公开
 
@@ -35,7 +35,7 @@
 - 「仅 Wi‑Fi 下载」开关：仅在 Wi‑Fi 下开始/继续转换
 - 最近转换历史：保存最近 200 条，默认显示 20 条并可展开全部；支持搜索；每条可打开 / 分享 / 移除 / 删文件，可点按播放
 - 设置页：深色模式（跟随系统 / 浅色 / 深色）、转换前确认、完成通知、写入元数据、批量多P处理、批量并发数（1–3）、仅 Wi‑Fi 下载、文件名格式、FLAC 压缩级别、写入歌曲封面、保存字幕歌词、通知权限入口、导出诊断信息；记住上次的音质/格式/码率
-- 「声明」页可查看内置的第三方组件说明、FFmpeg 组件清单与 GPL/LGPL/Apache 许可证全文，无需联网
+- 「声明」页可查看内置的第三方组件说明、FFmpeg 组件清单与 LGPL/BSD/MIT 许可证全文，无需联网
 - 关于页可「打开 GitHub 项目主页」「检查更新」（请求 GitHub Releases，比较版本号并打开发布页）
 - 崩溃自动记录到应用私有目录；「导出诊断信息」会生成包含设备、版本、组件状态、设置、最近错误、FFmpeg 版本与崩溃日志的文本文件到 `Download/BiliAudio`，导出后可直接分享
 - 深色模式：设置页可选「跟随系统 / 浅色 / 深色」，立即生效并记住选择；旧的桌面组件跟随系统
@@ -52,7 +52,7 @@
 2. 允许「安装未知来源应用」后安装；
 3. 校验 APK 的 SHA-256（见 `SHA256SUMS.txt`）。
 
-FFmpeg 及其运行库已作为 JNI 原生库放在 APK 的 `lib/<abi>/` 中，安装时由系统释放到应用的 nativeLibraryDir；**首次转换不再需要向应用数据目录释放约 100 MB 组件**，也不再额外占用这部分空间。安装占用体积仍会大于 APK 体积（系统会把原生库解压出来）。
+转码组件为单个 `libffmpeg.so`（LGPL-only 音频版），放在 APK 的 `lib/<abi>/` 中，安装时由系统释放到应用的 nativeLibraryDir；App 通过独立进程调用它。**首次转换不需要再向应用数据目录释放约 100 MB 组件**，也不再额外占用这部分空间。
 
 APK 签名证书（SHA-256）：`9c3c4c80383c49f581049d7adb977d4e35c1c1b577813e584ce112ba5a2b21be`
 
@@ -77,11 +77,11 @@ APK 签名证书（SHA-256）：`9c3c4c80383c49f581049d7adb977d4e35c1c1b577813e5
 
 ## 已知限制与兼容性说明
 
-- **分架构 APK**：每个 APK 只包含一个 ABI 的 FFmpeg 原生库，需下载与设备匹配的版本；装错架构时转换会给出中文提示。x86/x86_64 版本面向模拟器与 x86 设备，未在真机完整回归。
+- **分架构 APK**：每个 APK 只包含一个 ABI 的单个 `libffmpeg.so`，需下载与设备匹配的版本；装错架构时转换会给出中文提示。x86/x86_64 版本面向模拟器与 x86 设备，未在真机完整回归。
 - **不登录 B 站**：只能获取匿名可用的音频流（一般最高约 192K AAC）；任何需要登录/大会员的更高音质不可用。
 - **依赖 B 站公开接口**：接口、风控策略可能变化，若某天失效需等更新。遇到 412/403 通常是风控，请稍后再试。
-- **targetSdk 34**：自 1.0 起从 28 升级到 34；FFmpeg 以 JNI 原生库形式打包以符合 Android 10+ 的 W^X 限制。本版在 Android 17（API 37）真机验证了单条转换、设置页、诊断导出；Android 7–16 的完整回归、深色模式、大字体、TalkBack、批量端到端尚未逐项跑完。
-- **APK 体积仍约 45 MB**：内置的是 Termux 完整 FFmpeg（含大量视频编解码/滤镜库）。要进一步缩小需要重建「仅音频」版本的 FFmpeg，尚未完成。
+- **targetSdk 34**：自 1.0 起从 28 升级到 34；FFmpeg 以单个 `libffmpeg.so` 打包（作为独立可执行程序调用）以符合 Android 10+ 的 W^X 限制。本版在 Android 17（API 37）真机验证了单条转换、设置页、诊断导出；Android 7–16 的完整回归、深色模式、大字体、TalkBack、批量端到端尚未逐项跑完。
+- **APK 体积已大幅缩小**：已改为自定义 LGPL-only 音频构建，每架构单个 `libffmpeg.so`（约 3 MB），不再内置完整视频/滤镜库。
 - **语言**：界面目前仍为简体中文，英文界面尚未提供。
 - **字幕歌词**：该功能已暂时停用（匿名接口通常拿不到 B 站字幕），设置行旁的「!」有说明；等待后续修复。
 - **封面**：仅 MP3/M4A/FLAC 支持嵌入；OGG/WAV 跳过。个别视频封面地址失效时自动退回无封面转码。
@@ -101,13 +101,13 @@ APK 签名证书（SHA-256）：`9c3c4c80383c49f581049d7adb977d4e35c1c1b577813e5
 ## 构建信息
 
 - 编译：javac 21 / D8 使用 API 37 的 `android.jar`；资源链接 aapt2 使用 API 30 的 `android.jar`，targetSdk 34；apksigner 使用 v2 + v3 签名
-- 内置转码组件：Termux 仓库的 `ffmpeg` 9.1（GPL 版）及其运行库；`native_repack.py` 把库文件改成 Android 安装器可识别的 `lib*.so` 文件名并同步修补 DT_NEEDED/SONAME，`ffmpeg` 可执行文件改名为 `libffmpeg.so`；代码逻辑未修改
+- 内置转码组件：FFmpeg 9.1 自定义 LGPL-only 音频构建（`--disable-gpl --disable-nonfree --disable-version3`），静态链接 libmp3lame 3.100（LGPL-2.0）与 libopus 1.5.2（BSD-3-Clause）；每个 ABI 生成一个 `libffmpeg.so`，由 `build_ff_lgpl.sh` 构建；App 以独立进程调用，无 JNI 链接
 - 原生库来自 `lib/<abi>/`，安装时由系统解压；APK 内 `resources.arsc` 未压缩且 4 字节对齐
-- 多架构依赖由 `abi_prepare.py` 从 Termux 仓库（镜像）抓取，`Bundle` 清单见 `BUNDLED_FFMPEG_LIBS.txt`
+- 四架构由本机 Termux clang 21 / Android NDK 27c sysroot 交叉编译；随包文件清单见 `BUNDLED_FFMPEG_LIBS.txt`
 - 液态玻璃滑块：集成 AndroidLiquidGlassView（MIT）
 - UI：原生 Android View，按 Apple HIG 原则自行绘制（未使用任何 Apple 资源）
 
-FFmpeg（GPLv3）对应源码的获取方式见 [SOURCE_OFFER.md](SOURCE_OFFER.md)。第三方许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、许可证全文见 [licenses/](licenses/)、随包库清单见 [BUNDLED_FFMPEG_LIBS.txt](BUNDLED_FFMPEG_LIBS.txt)（应用内「声明 → 查看内置开源许可」同样可读）。版权与许可核查记录见 [COPYRIGHT_REVIEW.md](COPYRIGHT_REVIEW.md)。
+FFmpeg（LGPLv2.1+）及其静态链接的 LAME、Opus 对应源码获取方式见 [SOURCE_OFFER.md](SOURCE_OFFER.md)。第三方许可证见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、许可证全文见 [licenses/](licenses/)、随包文件清单见 [BUNDLED_FFMPEG_LIBS.txt](BUNDLED_FFMPEG_LIBS.txt)（应用内「声明 → 查看内置开源许可」同样可读）。版权与许可核查记录见 [COPYRIGHT_REVIEW.md](COPYRIGHT_REVIEW.md)。
 
 ## 反馈
 
@@ -120,4 +120,4 @@ FFmpeg（GPLv3）对应源码的获取方式见 [SOURCE_OFFER.md](SOURCE_OFFER.m
 
 ## 许可证
 
-本软件为闭源专有软件，版权归作者所有，见 [LICENSE](LICENSE)。未经书面许可不得复制、修改或再分发应用代码。第三方组件（FFmpeg、AndroidLiquidGlassView 等）遵循其各自许可证。
+本软件为闭源专有软件，版权归作者所有，见 [LICENSE](LICENSE)。未经书面许可不得复制、修改或再分发应用代码。第三方组件（FFmpeg、LAME、Opus、AndroidLiquidGlassView 等）遵循其各自许可证。

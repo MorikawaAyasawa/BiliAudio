@@ -1,43 +1,40 @@
-# 第三方组件与许可证说明
+# 第三方组件与许可证说明（BiliAudio 1.0）
 
-本文件对应 BiliAudio 1.0（versionCode 1）的发布包。APK 内实际打包的第三方代码只有两部分：
-（1）从 Termux 软件包获取的 FFmpeg 9.1 及其运行库（作为 JNI 原生库打包，仅改动库文件名与 DT_NEEDED/SONAME 引用）；（2）AndroidLiquidGlassView（MIT）的液态玻璃代码与 AGSL 着色器。
-其余条目为构建工具或仅作为设计参考、未进入 APK 的项目。
+BiliAudio 应用自身代码为**闭源专有软件**，版权归作者所有（见 `LICENSE`）。本文件仅说明 APK 中实际打包的第三方组件及其许可证；这些组件遵循各自的许可证，不改变应用自身代码的许可状态。
 
-## 1. FFmpeg 9.1（GPLv3）
+（1）FFmpeg 9.1（LGPLv2.1+），本应用使用自定义的 **LGPL-only** 音频构建，不启用 GPL/nonfree 模块；（2）静态链接进 FFmpeg 可执行文件的 libmp3lame 3.100（LGPL-2.0）与 libopus 1.5.2（BSD-3-Clause）；（3）AndroidLiquidGlassView（MIT）的液态玻璃代码与 AGSL 着色器。
 
-- 项目：FFmpeg — https://ffmpeg.org
-- 许可证：GNU General Public License v3（Termux 的构建启用了 `--enable-gpl --enable-version3`）
-- 版权：FFmpeg 及其贡献者（详见源码中各文件头部）
-- 对应源码：https://ffmpeg.org/download.html
-- 本 APK 中二进制的构建来源：Termux `ffmpeg` 9.1-6（aarch64 / arm / i686 / x86_64），构建脚本见 https://github.com/termux/termux-packages/tree/master/packages/ffmpeg
-- 许可证全文：见本仓库 `licenses/GPL-3.0.txt`；另外分发时应保留的 LGPL/GPLv2 文本见 `licenses/` 目录
+## 1. FFmpeg 9.1（LGPLv2.1+）
 
-APK 的 `lib/<abi>/` 内包含 `libffmpeg.so`（即 Termux 的 `ffmpeg` 可执行文件改名）与每套约 98 个运行库（清单见 `BUNDLED_FFMPEG_LIBS.txt`），按 CPU 架构分 APK 打包。为满足 Android 安装器「lib*.so」的命名要求，库文件名与 ELF 内的 DT_NEEDED/SONAME 字符串被等长替换（例如 `libavcodec.so.63` → `libavcodec_63.so`）；`ffmpeg` 改为 `libffmpeg.so`。库代码与编译选项未作修改。
-其中包含的主要外部库（各自遵循其许可证）：
+- 版本：9.1（源码标签 `n9.1`），每个 ABI 打包为单个 `libffmpeg.so`。
+- 许可证：GNU Lesser General Public License，version 2.1 or later。
+- 构建方式：自定义最小音频构建，配置关闭 GPL / nonfree / version3，关闭网络与视频滤镜/缩放等模块，仅保留 App 使用的音频转码、封装与封面流复制所需组件；动态链接系统库（libc/libm 等），FFmpeg、libmp3lame、libopus 在可执行文件内静态链接。
+- 调用方式：App 通过子进程以命令行方式调用 `libffmpeg.so`，Java 代码不通过 JNI 链接 FFmpeg 库。
+- 对应源码与构建脚本：见发布附件 `BiliAudio-1.0-ffmpeg-sources.tar.xz` 以及本文件同目录的 `SOURCE_OFFER.md`；构建脚本 `tools/build_ff_lgpl.sh` 亦随许可证压缩包提供。
+- 版权：FFmpeg 贡献者，详见 FFmpeg 源码中的 `COPYING.LGPLv2.1` 及各文件版权声明。
+- 本项目未修改 FFmpeg 源码；仅以自定义配置编译并打包为 `libffmpeg.so`。
 
-- x264、x265、xvidcore、libvidstab、librubberband：GPL（x264/x265/xvid 为 GPLv2，libvidstab 为 GPLv3，rubberband 为 GPLv2）
-- LAME (`libmp3lame`)、libplacebo：LGPL
-- libopus、libvorbis、libvpx、dav1d、libaom、SVT-AV1、libjxl、libwebp、libvmaf：BSD 系
-- OpenSSL：Apache-2.0；libcurl：curl 许可证；zlib：zlib 许可证
-- libass、freetype、harfbuzz、fontconfig、fribidi、libxml2、libssh、libsrt、libmysofa、libopenmpt、libgme 等：各自许可证（详见 Termux 对应软件包）
+## 2. libmp3lame 3.100（LGPL-2.0）
 
-Termux 软件包的许可证元数据与补丁见 https://github.com/termux/termux-packages 。重新分发 APK 时，请保留本说明、随附许可证文本，并提供上述源码获取方式（GPLv3 第 6 条）。
+- 用途：MP3 编码。
+- 许可证：GNU Library General Public License，version 2（见 `licenses/LGPL-2.0.txt`）。
+- 构建方式：以 `--disable-shared --enable-static --disable-frontend` 静态编译，链接进 FFmpeg 可执行文件。
+- 源码：LAME 3.100 官方源码，见 `SOURCE_OFFER.md`。
 
-## 2. AndroidLiquidGlassView（MIT）
+## 3. libopus 1.5.2（BSD-3-Clause）
 
-- 项目：https://github.com/QmDeve/AndroidLiquidGlassView
-- 许可证：MIT License
-- Copyright (c) 2025-2026 Donny Yang
-- 用途：`关于 / 赞赏 / 声明 / 设置` 四标签分段滑块与内容切换的液态玻璃效果（AGSL 折射、色散、模糊、着色器）
-- 本 APK 中已打包：`com.qmdeve.liquidglass.*` 类与 `assets/liquidglass_effect.agsl`
-- 修改说明（MIT 允许修改，保留版权与许可声明即可）：
-  - 着色器从 `res/raw` 改为从 `assets/liquidglass_effect.agsl` 读取；
-  - 去掉了可选的弹性/拖拽动画依赖（`androidx.dynamicanimation`），`LiquidTracker` 改为空实现；
-  - 使用最小化的 `androidx.annotation` 注解桩，避免引入额外依赖；
-  - `LiquidGlassView` 用于标签分段滑块，并配合自定义的触摸拖动逻辑。
+- 用途：Opus / OGG 编码。
+- 许可证：BSD 3-Clause（见 `licenses/BSD-3-Clause.txt`）。
+- 构建方式：以 `--disable-shared --enable-static --disable-doc --disable-extra-programs` 静态编译，链接进 FFmpeg 可执行文件。
+- 源码：Opus 1.5.2 官方源码，见 `SOURCE_OFFER.md`。
 
-MIT 许可证全文：
+## 4. AndroidLiquidGlassView（MIT）
+
+- 用途：「关于 / 赞赏 / 声明 / 设置」液态玻璃滑块的折射、色散与模糊效果。
+- 来源：https://github.com/QmDeve/AndroidLiquidGlassView
+- 版权：Copyright © 2025-2026 Donny Yang
+- 许可证：MIT License（全文见下与 `licenses/MIT.txt`）。
+- 修改说明：将 AGSL 着色器改为从 assets 读取，移除可选的弹性/拖拽动画依赖，并对 API 做兼容适配；保留版权与许可声明。
 
 ```
 MIT License
@@ -62,31 +59,22 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+```
 
-## 3. Termux packages
+## 5. Apple Design Skill（MIT，仅设计参考）
 
-- https://github.com/termux/termux-packages
-- 仅作为 FFmpeg 二进制与运行库的构建来源；各软件包遵循各自许可证（GPL/LGPL/BSD/Apache 等），详见该仓库各包目录。
-
-## 4. Apple Design Skill（MIT，仅参考）
-
-- https://github.com/dickwu/apple-design-skill
+- 用途：仅参考界面设计规范，未使用 Apple 官方素材/字体，不包含其代码。
 - MIT License，Copyright (c) 2026 Peilin Wu
-- 仅作为界面设计规范参考，未将该项目代码或 Apple 官方素材/字体/图标打包进 APK；因此不构成对 APK 的额外许可义务，仅作致谢与引用。
-- 许可证全文：https://github.com/dickwu/apple-design-skill/blob/main/LICENSE
+- 来源：https://github.com/dickwu/apple-design-skill
 
-## 5. 应用自身代码
+## 6. 应用自身代码
 
-BiliAudio 的应用自身代码与文档为闭源专有软件，版权归作者所有（见 `LICENSE`），源代码不随公开发布提供；本文件仅涵盖第三方组件的许可信息。
+BiliAudio 的应用自身代码与文档为**闭源专有软件**，版权归作者所有（见 `LICENSE`），源代码不随公开发布提供；本文件仅涵盖第三方组件的许可信息。
 
-## 6. 应用内许可查看
+## 7. 构建工具（不随 APK 分发）
 
-「声明」页内置了本说明、FFmpeg 组件清单与 GPL/LGPL/Apache 许可证全文，可离线查看；仓库同样随附 `licenses/` 与 `BUNDLED_FFMPEG_LIBS.txt`。
+构建期使用 Termux 的 clang/LLVM 21、Android NDK 的系统头文件与 stub 库、GNU Make 等工具，仅用于交叉编译，未作为运行组件打包；这些工具遵循各自许可证。
 
-## 7. 素材（非开源许可）
+## 8. 素材（非开源许可）
 
-应用图标由 ChatGPT 生成（AI 生成）后由应用作者用作图标；赞赏码插画由应用作者提供。其余素材的版权归属与授权情况需由发布者确认；详见 `COPYRIGHT_REVIEW.md`。
-
----
-
-> 本文件是工程层面的许可清单，不构成法律意见。如对分发义务有疑问，请咨询专业人士。
+应用图标由 ChatGPT 生成（AI 生成）并由作者选用；赞赏码插画由作者提供。素材不适用第三方开源许可证；发布时请确保相关素材的使用符合适用法律与平台规则。

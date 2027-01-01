@@ -6,6 +6,7 @@
 ## ✨ 亮点
 
 - 🎵 5 种格式，FLAC 可选压缩级别，MP3 / M4A / FLAC 可嵌入封面
+- 🪶 内置自定义 LGPL-only 音频版 FFmpeg（不包含 GPL 模块），APK 体积大幅缩小
 - 📑 多P视频可多选（全选 / 反选 / 按范围）
 - ⚡ 批量转换并发 1–3，队列可暂停 / 恢复
 - 🌙 深色模式、横屏可用
@@ -28,4 +29,5 @@
 - 仅获取匿名可用的音频流
 - LRC 字幕歌词暂时停用（设置页有说明）
 - 签名证书 SHA-256：`9c3c4c80383c49f581049d7adb977d4e35c1c1b577813e584ce112ba5a2b21be`
-- 闭源软件：仓库只发布安装包与文档，不提供应用源代码 · 第三方许可与 FFmpeg 源码获取说明见附件 `SOURCE_OFFER.md`、`THIRD_PARTY_NOTICES.md` 与许可证压缩包
+- 闭源软件：仓库只发布安装包与文档，不提供应用源代码
+- 转码组件：FFmpeg 9.1（LGPLv2.1+，--disable-gpl）、libmp3lame（LGPL-2.0）、libopus（BSD-3-Clause）；对应源码与构建脚本见 `BiliAudio-1.0-ffmpeg-sources.tar.xz`、`SOURCE_OFFER.md` 与许可证压缩包

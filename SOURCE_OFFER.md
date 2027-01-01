@@ -1,25 +1,41 @@
-# 源代码与许可证获取说明（BiliAudio 1.0）
+# 源代码获取说明（BiliAudio 1.0，FFmpeg LGPL-only 构建）
 
-BiliAudio 1.0 分发时包含以下第三方二进制：
+BiliAudio 应用自身代码为**闭源专有软件**，不在本说明的源码提供范围内。
 
-- FFmpeg 9.1 及运行库：来自 Termux `ffmpeg` 9.1-6 的各架构构建（aarch64、arm、i686、x86_64），以 JNI 原生库形式放在 `lib/<abi>/`。
-- Termux 构建启用了 GPLv3（`--enable-gpl --enable-version3`）；随附的其它库各自遵循 GPLv2 / LGPL / BSD / Apache 等许可证。
-- AndroidLiquidGlassView（MIT）：已集成到应用中，MIT 许可与版权声明保留在 `THIRD_PARTY_NOTICES.md`。
+本说明用于满足应用程序内第三方组件（FFmpeg、LAME、Opus）的许可证义务。
 
-## 对应源码获取方式
+## 内置的 FFmpeg 构建
 
-- FFmpeg 9.1 官方源码：https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz （或 https://ffmpeg.org/download.html）
-- Termux 的 FFmpeg 构建配方、补丁与各依赖库构建脚本：
-  https://github.com/termux/termux-packages/tree/master/packages/ffmpeg
-  以及 `termux-packages` 仓库中各依赖包目录（x264、x265、lame、opus、vorbis、aom、dav1d、SVT-AV1 等）。
-- 本应用对 FFmpeg 二进制**唯一的改动**是：将 Termux 的 `ffmpeg` 可执行文件改名为 `libffmpeg.so`，将各运行库改为 `lib*.so` 文件名，并把 ELF 中 `DT_NEEDED` / `SONAME` 字符串等长替换为对应新名字（例如 `libavcodec.so.63` → `libavcodec_63.so`）。库代码与编译选项未作修改。完成该改动的脚本 `native_repack.py`、抓取 Termux 其它架构依赖的 `abi_prepare.py` 随本发布包的许可证附件（`BiliAudio-1.0-licenses.zip`）中的 `tools/` 提供。
-- 应用自身代码为闭源专有软件，源代码不公开；本说明仅用于提供第三方（尤其是 FFmpeg）对应源码的获取方式。
-- 若无法通过上述地址获取对应源码，或需要以其它方式取得源码包，请联系 morikawaayasawa@gmail.com；我们将按 GPLv3 的要求，在合理时间内提供对应源码或书面的源代码获取要约。
+- 版本：FFmpeg 9.1（源码标签 `n9.1`）
+- 许可证：LGPL v2.1 或更高版本（`--disable-gpl --disable-nonfree --disable-version3`，未启用 GPL 模块）
+- 依赖：
+  - libmp3lame 3.100（LGPL-2.0）
+  - libopus 1.5.2（BSD-3-Clause）
+- 每个 ABI 生成一个独立的 `libffmpeg.so`（ELF 可执行文件）；libmp3lame/libopus 静态链接进该文件，FFmpeg 动态链接 Android 系统库
+- App 通过 `ProcessBuilder` 以独立进程调用该文件，不通过 JNI 链接 FFmpeg
 
-## 第三方许可文本
+## 对应源码
 
-- `licenses/GPL-3.0.txt`、`licenses/LGPL-3.0.txt`、`licenses/GPL-2.0.txt`、`licenses/LGPL-2.1.txt`、`licenses/Apache-2.0.txt`
-- 应用内「声明 → 查看内置开源许可与许可证全文」可离线阅读同样内容。
-- 随包库清单见 `BUNDLED_FFMPEG_LIBS.txt`；完整组件说明见 `THIRD_PARTY_NOTICES.md`。
+- FFmpeg 9.1：https://github.com/FFmpeg/FFmpeg/archive/refs/tags/n9.1.tar.gz （或 https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz）
+- LAME 3.100：https://mirrors.tuna.tsinghua.edu.cn/debian/pool/main/l/lame/lame_3.100.orig.tar.gz
+- Opus 1.5.2：https://downloads.xiph.org/releases/opus/opus-1.5.2.tar.gz
 
-> 本说明为工程层面的合规材料，不构成法律意见。
+发布附件 `BiliAudio-1.0-ffmpeg-sources.tar.xz` 包含上述三个组件的源码归档、构建脚本 `build_ff_lgpl.sh` 与许可证文本。`BiliAudio-1.0-licenses.zip` 的 `tools/` 目录亦提供构建脚本。
+
+## 构建配置（每个 ABI）
+
+关键配置：
+
+```
+--enable-cross-compile --target-os=android --arch=<arch> --cpu=<cpu> --disable-gpl --disable-nonfree --disable-version3 --disable-autodetect --disable-everything --disable-doc --disable-debug --disable-shared --enable-static --disable-ffplay --disable-ffprobe --disable-avdevice --disable-swscale --disable-network --disable-asm --enable-small --enable-protocol=file --enable-demuxer=mov,mp3,flac,ogg,wav,aac,image2,jpeg_pipe --enable-decoder=aac,mp3,mp3float,flac,opus,vorbis,mjpeg,pcm_s16le,pcm_s16be --enable-encoder=libmp3lame,aac,libopus,flac,pcm_s16le --enable-muxer=mp3,ipod,mov,mp4,ogg,flac,wav --enable-parser=aac,flac,mpegaudio,mjpeg --enable-bsf=aac_adtstoasc --enable-filter=aresample --enable-libmp3lame --enable-libopus
+```
+
+- libmp3lame：`./configure --host=<triple> --disable-shared --enable-static --disable-frontend --disable-gtktest`
+- libopus：`./configure --host=<triple> --disable-shared --enable-static --disable-doc --disable-extra-programs --disable-intrinsics`
+- 各架构工具链：Termux clang 21 + NDK r27c sysroot/stub 库；源码未经修改
+
+## 联系方式
+
+如需要相应源码或有许可证问题，请联系：morikawaayasawa@gmail.com
+
+应用内「声明 → 查看内置开源许可与许可证全文」可离线阅读相同许可信息。
