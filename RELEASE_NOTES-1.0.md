@@ -25,6 +25,12 @@
 | 许可证说明 | [BiliAudio-1.0-licenses.zip](https://github.com/MorikawaAyasawa/BiliAudio/releases/download/v1.0/BiliAudio-1.0-licenses.zip) | 不用管：不是安装包 |
 | FFmpeg 等第三方源码 | [BiliAudio-1.0-ffmpeg-sources.tar.xz](https://github.com/MorikawaAyasawa/BiliAudio/releases/download/v1.0/BiliAudio-1.0-ffmpeg-sources.tar.xz) | 不用管：不是 App 源码 |
 
+## ⚖️ 用途声明与免责声明
+
+本应用仅用于个人学习、研究、备份与音频格式转换，与哔哩哔哩无隶属、合作、授权或认可关系；不提供登录、会员或付费内容绕过功能。请勿用于侵权、大规模抓取、商业传播等用途。
+
+完整声明见 [用途声明与免责声明](https://github.com/MorikawaAyasawa/BiliAudio/blob/main/DISCLAIMER.md)。
+
 ## ⚠️ 说明
 
 - 系统要求 Android 7.0+，targetSdk 34
