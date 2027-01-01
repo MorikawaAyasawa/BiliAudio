@@ -45,11 +45,13 @@
 ## 安装
 
 1. 在 Releases 下载与设备 CPU 架构匹配的 APK：
-   - `BiliAudio-1.0-arm64.apk`：64 位 ARM 手机（绝大多数现代手机）
-   - `BiliAudio-1.0-arm.apk`：32 位 ARM 设备
-   - `BiliAudio-1.0-x86_64.apk`：64 位 x86 设备 / 模拟器
-   - `BiliAudio-1.0-x86.apk`：32 位 x86 设备 / 模拟器
+   - `BiliAudio-1.0-arm64.apk`（推荐：普通安卓手机 64 位）
+   - `BiliAudio-1.0-arm.apk`（老款安卓手机 32 位）
+   - `BiliAudio-1.0-x86_64.apk`（电脑模拟器 64 位 x86）
+   - `BiliAudio-1.0-x86.apk`（老电脑模拟器 32 位 x86）
 2. 允许「安装未知来源应用」后安装。
+
+> 许可证附件 `BiliAudio-1.0-licenses.zip`（许可证说明，不用管）与 `BiliAudio-1.0-ffmpeg-sources.tar.xz`（第三方源码，不是 App 源码，不用管）不是安装包，普通用户不需要下载。
 
 转码组件为单个 `libffmpeg.so`（LGPL-only 音频版），放在 APK 的 `lib/<abi>/` 中，安装时由系统释放到应用的 nativeLibraryDir；App 通过独立进程调用它。**首次转换不需要再向应用数据目录释放约 100 MB 组件**，也不再额外占用这部分空间。
 
