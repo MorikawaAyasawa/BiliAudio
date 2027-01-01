@@ -49,8 +49,7 @@
    - `BiliAudio-1.0-arm.apk`：32 位 ARM 设备
    - `BiliAudio-1.0-x86_64.apk`：64 位 x86 设备 / 模拟器
    - `BiliAudio-1.0-x86.apk`：32 位 x86 设备 / 模拟器
-2. 允许「安装未知来源应用」后安装；
-3. 校验 APK 的 SHA-256（见 `SHA256SUMS.txt`）。
+2. 允许「安装未知来源应用」后安装。
 
 转码组件为单个 `libffmpeg.so`（LGPL-only 音频版），放在 APK 的 `lib/<abi>/` 中，安装时由系统释放到应用的 nativeLibraryDir；App 通过独立进程调用它。**首次转换不需要再向应用数据目录释放约 100 MB 组件**，也不再额外占用这部分空间。
 
