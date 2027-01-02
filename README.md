@@ -1,4 +1,8 @@
-# BiliAudio
+# BiliAudio - Android B站视频转音频工具
+
+BiliAudio 是一款轻量级 Android Bilibili
+音频提取工具，支持将 B 站视频转换为
+MP3、M4A、OGG、FLAC、WAV 等音频格式。
 
 ![BiliAudio 功能简介](docs/banner.png)
 
