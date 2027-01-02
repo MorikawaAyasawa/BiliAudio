@@ -10,6 +10,15 @@
       "pinned": true,
       "important": false,
       "link": "https://github.com/MorikawaAyasawa/BiliAudio"
+    },
+    {
+      "id": "test-important-20270103",
+      "title": "重要公告测试",
+      "content": "这是一条测试用的重要公告，用于验证启动弹窗。",
+      "date": "2027-01-03",
+      "active": true,
+      "pinned": false,
+      "important": true
     }
   ]
 }
