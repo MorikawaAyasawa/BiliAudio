@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "announcements": [
+    {
+      "id": "20270103-welcome",
+      "title": "BiliAudio 1.0 已发布",
+      "content": "感谢使用 BiliAudio。\n\n当前版本支持 MP3、M4A、OGG、FLAC、WAV 输出、多P选择、批量转换、封面写入与历史记录。\n\n使用前请在「声明」页阅读用途声明与免责声明。重要公告会在启动时提示，其他公告可在右上角铃铛图标查看。",
+      "date": "2027-01-03",
+      "active": true,
+      "pinned": true,
+      "important": false,
+      "link": "https://github.com/MorikawaAyasawa/BiliAudio"
+    }
+  ]
+}
